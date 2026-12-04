@@ -12,7 +12,9 @@ import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import type { Message } from '@/types/messaging';
 import { SafetyMenu } from '@/features/safety/components/SafetyMenu';
 import { useBlockStore } from '@/stores/blockStore';
-import { reportError } from '@/services/reportError';
+import { reportError, runSafely } from '@/services/reportError';
+import { MessageText } from './MessageText';
+import { ShareMyStoreButton } from './ShareMyStoreButton';
 
 type Props = {
   conversationId: string;
@@ -51,7 +53,7 @@ export const ChatPanel = ({ conversationId, active = true, onBlocked }: Props) =
     // conversación tiene algo sin leer. El chequeo de isUnread evita escrituras
     // innecesarias a Firestore y cualquier posible ciclo de escritura.
     if (active && isFocused && isUnread && currentUserId) {
-      markConversationAsRead(conversationId, currentUserId);
+      runSafely(() => markConversationAsRead(conversationId, currentUserId), 'mark-read');
     }
   }, [conversationId, currentUserId, active, isFocused, isUnread]);
 
@@ -79,13 +81,26 @@ export const ChatPanel = ({ conversationId, active = true, onBlocked }: Props) =
     }
   };
 
+     const handleShareStore = async (text: string) => {
+     if (!otherUserId) return;
+     try {
+       await send(text, otherUserId);
+     } catch (error: any) {
+       setSendError('No se pudo enviar el mensaje.');
+     }
+   };
+
 
   const renderMessage = ({ item }: { item: Message }) => {
     const isMine = item.senderId === currentUserId;
     return (
       <View style={[styles.bubbleRow, isMine && styles.bubbleRowMine]}>
         <View style={[styles.bubble, isMine ? { backgroundColor: colors.ar.highlight } : { backgroundColor: 'rgba(255,255,255,0.08)' }]}>
-          <Text style={[styles.bubbleText, isMine && { color: '#fff' }]}>{item.text}</Text>
+          <MessageText
+            text={item.text}
+            style={[styles.bubbleText, isMine && { color: '#fff' }]}
+            linkColor={isMine ? '#fff' : colors.brand.secondary}
+          />
         </View>
       </View>
     );
@@ -130,6 +145,7 @@ export const ChatPanel = ({ conversationId, active = true, onBlocked }: Props) =
         <>
           {!!sendError && <Text style={styles.sendError}>{sendError}</Text>}
           <View style={styles.inputRow}>
+            <ShareMyStoreButton onSend={handleShareStore} />
             <TextInput
               style={styles.input}
               value={input}

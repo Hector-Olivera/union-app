@@ -9,15 +9,16 @@ type Props = {
   bannerUrl?: string;
   contentLabel: string; // "Acerca de" o "Novedad"
   contentText: string;
+  onPress?: () => void;
 };
 
-export const StoreInfoCard = ({ storeId, storeName, logoUrl, bannerUrl, contentLabel, contentText }: Props) => {
+export const StoreInfoCard = ({ storeId, storeName, logoUrl, bannerUrl, contentLabel, contentText, onPress }: Props) => {
   const initial = storeName.charAt(0).toUpperCase();
 
   return (
     <TouchableOpacity
       style={styles.card}
-      onPress={() => router.push(`/(app)/store-view/${storeId}`)}
+      onPress={onPress || (() => router.push(`/(app)/store-view/${storeId}`))}
       activeOpacity={0.8}
     >
       {bannerUrl ? (

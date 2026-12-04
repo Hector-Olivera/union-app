@@ -123,6 +123,12 @@ export default function LoginScreen() {
             </TouchableOpacity>
           </View>
 
+          <TouchableOpacity onPress={() => router.push('/descubrir' as any)} style={{ alignItems: 'center', paddingVertical: Spacing.md }}>
+            <Text style={{ color: Colors.dark.icon, fontSize: Typography.sizes.sm, textDecorationLine: 'underline' }}>
+              Explorar tiendas sin cuenta
+            </Text>
+          </TouchableOpacity>
+
           <View style={{ paddingBottom: Spacing.xl, alignItems: 'center' }}>
             <LegalLinks />
           </View>

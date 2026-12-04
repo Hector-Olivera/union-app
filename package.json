@@ -10,7 +10,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "deploy:web": "expo export --platform web && firebase deploy --only hosting"
+    "deploy:web": "expo export --platform web && node scripts/set-html-lang.js && firebase deploy --only hosting"
   },
   "jest": {
     "preset": "jest-expo"

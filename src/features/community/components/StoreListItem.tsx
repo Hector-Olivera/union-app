@@ -1,9 +1,10 @@
-import { View, Text, TouchableOpacity, Image, Share, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useAppTheme } from '@hooks/useAppTheme';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import type { StoreSummary } from '@/types/community';
 import { Ionicons } from '@expo/vector-icons';
+import { useShareStore } from '@utils/storeLink';
 
 type Props = {
   store: StoreSummary;
@@ -14,20 +15,11 @@ type Props = {
 export const StoreListItem = ({ store, onPress, onRemove }: Props) => {
   const { colors } = useAppTheme();
 
+  const { share, copied } = useShareStore();
+
   const handlePress = () => {
     onPress?.();
     router.push(`/(app)/store-view/${store.id}`);
-  };
-
-  const handleShare = async () => {
-    try {
-      await Share.share({
-        message: `Mirá la tienda "${store.name}" en Emprenda ya: emprendaya://store/${store.id}`,
-        title: store.name,
-      });
-    } catch (error) {
-      console.error('[StoreListItem] share error:', error);
-    }
   };
 
   const initial = store.name.charAt(0).toUpperCase();
@@ -57,11 +49,11 @@ export const StoreListItem = ({ store, onPress, onRemove }: Props) => {
 
       {/* Botón compartir — no navega, solo comparte */}
       <TouchableOpacity
-        onPress={(e) => { e.stopPropagation?.(); handleShare(); }}
+        onPress={(e) => { e.stopPropagation?.(); share({ id: store.id, name: store.name }); }}
         style={styles.shareButton}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
       >
-        <Ionicons name="arrow-redo-outline" size={20} color={Colors.dark.icon} />
+        <Ionicons name={copied ? 'checkmark' : 'arrow-redo'} size={20} color={Colors.dark.icon} />
       </TouchableOpacity>
 
       {onRemove && (

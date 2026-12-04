@@ -22,6 +22,8 @@ import { CarouselEditor } from './management/CarouselEditor';
 import { AboutContactEditor } from './management/AboutContactEditor';
 import type { Store, StoreSectionType } from '@/types/store';
 import { SplitScreenLayout } from '@/components/ui/SplitScreenLayout';
+import { useShareStore } from '@utils/storeLink';
+
 
 
 type Props = {
@@ -34,6 +36,7 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
   const [editingSectionType, setEditingSectionType] = useState<StoreSectionType | null>(null);
   const { updateCarouselImages, updateContact, updateStoreDescription } = useStoreStore();
   const { colors } = useAppTheme();
+  const { share, copied } = useShareStore();
   const [activeTab, setActiveTab] = useState<DashboardTab>('manage');
   const {
       updateStoreName, updateHours, addTodo, toggleTodo, deleteTodo,
@@ -193,6 +196,17 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
             Mi Tienda
           </Text>
         </TouchableOpacity>
+        
+        {store.isPublic && (
+          <TouchableOpacity
+            style={[styles.actionButton, { borderColor: colors.brand.accent }]}
+            onPress={() => share({ id: store.id, name: store.name })}
+          >
+            <Text style={[styles.actionButtonText, { color: colors.brand.accent }]}>
+              {copied ? 'Enlace copiado' : 'Compartir'}
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       <View style={styles.divider} />
