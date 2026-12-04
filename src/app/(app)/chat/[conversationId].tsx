@@ -13,9 +13,11 @@ import { useBlockStore } from '@stores/blockStore';
 import { SafetyMenu } from '@features/safety/components/SafetyMenu';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import { markConversationAsRead } from '@services/firebase/messaging';
-import { reportError } from '@services/reportError';
+import { reportError, runSafely } from '@services/reportError';
 import type { Message } from '@/types/messaging';
 import { getPublicStoreByOwner } from '@/services/firebase/store';
+import { ShareMyStoreButton } from '@/features/messaging/components/ShareMyStoreButton';
+import { MessageText } from '@/features/messaging/components/MessageText';
 
 
 export default function ChatScreen() {
@@ -47,7 +49,7 @@ export default function ChatScreen() {
   useEffect(() => {
     // Solo marcamos como leído si la pantalla está realmente en foco  
     if (conversationId && currentUserId && isFocused) {
-      markConversationAsRead(conversationId, currentUserId);
+      runSafely(() => markConversationAsRead(conversationId, currentUserId), 'mark-read');
     }
   }, [conversationId, currentUserId, messages.length, isFocused]);
 
@@ -67,6 +69,15 @@ export default function ChatScreen() {
     }    
   };
 
+     const handleShareStore = async (text: string) => {
+     if (!otherUserId) return;
+     try {
+       await send(text, otherUserId);
+     } catch (error: any) {
+       setSendError('No se pudo enviar el mensaje.');
+     }
+   };
+
   const handleVisitStore = async () => {
     if (!otherUserId) return;
     const store = await getPublicStoreByOwner(otherUserId);
@@ -83,10 +94,14 @@ export default function ChatScreen() {
         <View style={[
           styles.bubble,
           isMine
-            ? { backgroundColor: colors.brand.primary }
+            ? { backgroundColor: colors.ar.highlight }
             : { backgroundColor: 'rgba(255,255,255,0.08)' }
         ]}>
-          <Text style={[styles.bubbleText, isMine && { color: '#fff' }]}> {item.text}  </Text>
+             <MessageText
+              text={item.text}
+              style={[styles.bubbleText, isMine && { color: '#fff' }]}
+              linkColor={isMine ? '#fff' : colors.brand.secondary}
+            />
         </View>
       </View>
     );
@@ -148,6 +163,7 @@ export default function ChatScreen() {
         <>
           {!!sendError && <Text style={styles.sendError}>{sendError}</Text>}
             <View style={styles.inputRow}>
+              <ShareMyStoreButton onSend={handleShareStore} />
               <TextInput
                 style={styles.input}
                 value={input}
@@ -157,7 +173,7 @@ export default function ChatScreen() {
                 multiline
               />
               <TouchableOpacity
-                style={[styles.sendButton, { backgroundColor: colors.brand.primary }]}
+                style={[styles.sendButton, { backgroundColor: colors.ar.highlight }]}
                 onPress={handleSend}
               >
                 <Text style={styles.sendText}>Enviar</Text>

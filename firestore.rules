@@ -11,6 +11,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    function storeVisible(storeId) {
+      let s = get(/databases/$(database)/documents/stores/$(storeId)).data;
+      return s.isPublic == true || (isSignedIn() && s.ownerId == request.auth.uid);
+    }
+
     function notBlocked(p) {
      return !exists(/databases/$(database)/documents/blocks/$(p[0] + '_' + p[1]))
          && !exists(/databases/$(database)/documents/blocks/$(p[1] + '_' + p[0]));
@@ -38,42 +43,31 @@ function canSendMessage(conversationId) {
 
     // ── stores ──
     match /stores/{storeId} {
-      // get: si el documento no existe (resource == null) se permite, para que
-      // preguntar "¿tengo tienda?" no tire error. Si existe, solo la lee el
-      // dueño o cualquiera si es pública.
-      allow get: if isSignedIn()
-                 && (resource == null
-                     || resource.data.isPublic == true
-                     || resource.data.ownerId == request.auth.uid);
+  // Cualquiera ve una tienda pública, con o sin cuenta. Una privada solo la ve su dueño.
+  // Preguntar por un ID inexistente solo se permite con sesión, para no revelar qué IDs existen.
+  allow get: if (resource != null && resource.data.isPublic == true)
+             || (isSignedIn() && (resource == null || resource.data.ownerId == request.auth.uid));
 
-      // list: las queries deben filtrar por isPublic == true o por ownerId
-      // (todas las nuestras ya lo hacen)
-      allow list: if isSignedIn()
-                  && (resource.data.isPublic == true
-                      || resource.data.ownerId == request.auth.uid);
+  allow list: if resource.data.isPublic == true
+              || (isSignedIn() && resource.data.ownerId == request.auth.uid);
 
-      // el ID de la tienda tiene que ser el UID del dueño: una tienda por usuario
-      allow create: if isSignedIn()
-                    && storeId == request.auth.uid
-                    && request.resource.data.ownerId == request.auth.uid;
+  allow create: if isSignedIn()
+                && storeId == request.auth.uid
+                && request.resource.data.ownerId == request.auth.uid;
 
-      // el dueño no puede transferir la tienda cambiando ownerId
-      allow update: if isSignedIn()
-                    && resource.data.ownerId == request.auth.uid
-                    && request.resource.data.ownerId == resource.data.ownerId;
+  allow update: if isSignedIn()
+                && resource.data.ownerId == request.auth.uid
+                && request.resource.data.ownerId == resource.data.ownerId;
 
-      allow delete: if isSignedIn()
-                    && resource.data.ownerId == request.auth.uid;
+  allow delete: if isSignedIn()
+                && resource.data.ownerId == request.auth.uid;
 
-      match /products/{productId} {
-        // los productos de una tienda privada tampoco se ven
-        allow read: if isSignedIn()
-                    && (get(/databases/$(database)/documents/stores/$(storeId)).data.isPublic == true
-                        || get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid);
-        allow write: if isSignedIn()
-                     && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid;
-      }
-    }
+  match /products/{productId} {
+    allow read: if storeVisible(storeId);
+    allow write: if isSignedIn()
+                 && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid;
+  }
+}
 
     // ── conversations ──
     match /conversations/{conversationId} {

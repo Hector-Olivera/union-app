@@ -10,6 +10,7 @@ import {
   subscribeToStore, getRecentPublicStores, getUnvisitedStoresWithNews
  } from '@services/firebase/store';
 import { db } from '@/services/firebase/config';
+import { runSafely } from '@services/reportError';
 
 export const useCommunity = () => {
   const { user, setUser } = useAuthStore();
@@ -87,30 +88,29 @@ export const useCommunity = () => {
 
   const isFavorite = (storeId: string) => (user?.favorites || []).includes(storeId);
 
-  const toggleFav = async (storeId: string) => {
-    if (!user) return;
-    const currentlyFav = isFavorite(storeId);
-    await toggleFavorite(user.id, storeId, currentlyFav);
-    const updated = currentlyFav
-      ? (user.favorites || []).filter(id => id !== storeId)
-      : [...(user.favorites || []), storeId];
-    setUser({ ...user, favorites: updated });
-  };
+  const toggleFav = (storeId: string) => runSafely(async () => {
+  if (!user) return;
+  const currentlyFav = isFavorite(storeId);
+  await toggleFavorite(user.id, storeId, currentlyFav);
+  const updated = currentlyFav
+    ? (user.favorites || []).filter(id => id !== storeId)
+    : [...(user.favorites || []), storeId];
+  setUser({ ...user, favorites: updated });
+}, 'toggle-favorite');
 
-  const visitStore = async (storeId: string) => {
-    if (!user) return;
-    const updated = await recordVisit(user.id, storeId, user.recentVisits || []);
-    setUser({ ...user, recentVisits: updated });
-  };
+const visitStore = (storeId: string) => runSafely(async () => {
+  if (!user) return;
+  const updated = await recordVisit(user.id, storeId, user.recentVisits || []);
+  setUser({ ...user, recentVisits: updated });
+}, 'visit-store');
 
-
-  const removeVisit = async (storeId: string) => {
-    if (!user) return;
-    const updated = (user.recentVisits || []).filter(v => v.storeId !== storeId);
-    await updateDoc(doc(db, 'players', user.id), { recentVisits: updated });
-    setUser({ ...user, recentVisits: updated });
-    setRecentStores(prev => prev.filter(s => s.id !== storeId));
-  };
+const removeVisit = (storeId: string) => runSafely(async () => {
+  if (!user) return;
+  const updated = (user.recentVisits || []).filter(v => v.storeId !== storeId);
+  await updateDoc(doc(db, 'players', user.id), { recentVisits: updated });
+  setUser({ ...user, recentVisits: updated });
+  setRecentStores(prev => prev.filter(s => s.id !== storeId));
+}, 'remove-visit');
 
   const [newStores, setNewStores] = useState<Store[]>([]);
   const [unvisitedNewsStores, setUnvisitedNewsStores] = useState<Store[]>([]);

@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 // que sobreescriben nuestra UI — específicamente el autofill.
 // Solo se ejecuta en web, en native no hace nada.
 export const injectWebGlobalStyles = () => {
+  if (typeof document !== 'undefined') document.documentElement.lang = 'es';
   if (Platform.OS !== 'web') return;
 
   const style = document.createElement('style');

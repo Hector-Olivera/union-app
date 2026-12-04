@@ -15,6 +15,7 @@ import { useProducts } from '@features/store/hooks/useProducts';
 import { useCommunity } from '@features/community/hooks/useCommunity';
 import { getOrCreateConversation } from '@services/firebase/messaging';
 import { Ionicons } from '@expo/vector-icons';
+import { useShareStore } from '@utils/storeLink';
 
 
 // Vista pública de una tienda — lo que ve cualquier visitante.
@@ -31,6 +32,7 @@ export default function StoreViewScreen() {
   const { products } = useProducts(store?.id);
   const { useSplitLayout } = useResponsiveLayout();
   const ownerBlocked = useBlockStore(s => !!store && s.blockedIds.includes(store.ownerId));
+  const { share, copied } = useShareStore();
 
   useEffect(() => {
     if (store?.id) visitStore(store.id);
@@ -106,6 +108,13 @@ export default function StoreViewScreen() {
               {isFavorite(store.id) ? '★' : '☆'}
             </Text>
           </TouchableOpacity>
+          
+          {store.isPublic && (
+            <TouchableOpacity onPress={() => share({ id: store.id, name: store.name })} style={styles.iconButton}>
+              <Ionicons name={copied ? 'checkmark' : 'arrow-redo'} size={20} color={theme.secondary} />
+            </TouchableOpacity>
+          )}
+
           <SafetyMenu
             target={{ userId: store.ownerId, name: store.name, avatarUrl: store.logoUrl, storeId: store.id }}
           />
@@ -174,5 +183,7 @@ const styles = StyleSheet.create({
   },
   iconButton: {
     padding: Spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

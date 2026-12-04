@@ -3,6 +3,15 @@
     "site": "emprendaya",
     "public": "dist",
     "ignore": ["firebase.json", "**/.*"],
-    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+    "rewrites": [{ "source": "**", "destination": "/index.html" }],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-cache" },
+          { "key": "Content-Language", "value": "es" }
+        ]
+      }
+    ]
   }
 }

@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
-import { Stack, router, useSegments } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Stack, router, useSegments, usePathname } from 'expo-router';
+import { takePendingPath } from '@utils/pendingRedirect';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useAuthStore } from '@stores/authStore';
@@ -8,6 +9,7 @@ import { useStoreStore } from '@stores/storeStore';
 import { useBlockStore } from '@stores/blockStore';
 import { initMonitoring, setMonitoringUser, withMonitoring } from '@services/monitoring';
 import { LEGAL } from '@constants/legal';
+import { LOGGED_OUT_ENTRY } from '@constants/routes';
 
 // Se inicializa una sola vez, antes de definir el componente
 initMonitoring();
@@ -17,6 +19,7 @@ function RootLayout() {
   const { initialize, isAuthenticated, loading, user } = useAuthStore();
   const segments = useSegments();
   const { startBlocksListener, clearBlocks } = useBlockStore();
+  const pathname = usePathname();
 
   useEffect(() => {
     setMonitoringUser(isAuthenticated && user ? user.id : null);
@@ -48,29 +51,35 @@ function RootLayout() {
   }, [isAuthenticated, user?.id, loading]);
 
   useEffect(() => {
-    if (loading) return;
+  if (loading) return;
 
-    const seg = segments[0];
-    const inAuthGroup = seg === '(auth)';
-    const inAppGroup = seg === '(app)';
-    const inAcceptTerms = seg === 'accept-terms';
-    // Las páginas legales se pueden leer con o sin sesión
-    const inLegal = seg === 'terms' || seg === 'privacy' || seg === 'data-deletion';
+  const seg = segments[0];
+  const inAuthGroup = seg === '(auth)';
+  const inAppGroup = seg === '(app)';
+  const inAcceptTerms = seg === 'accept-terms';
+  // Estas páginas se pueden leer con o sin sesión
+  const inLegal = seg === 'terms' || seg === 'privacy' || seg === 'data-deletion';
 
-    if (!isAuthenticated) {
-      if (inAppGroup || inAcceptTerms) router.replace('/(auth)/login');
-      return;
+  if (!isAuthenticated) {
+    if (inAppGroup || inAcceptTerms) {
+      // Un enlace de tienda abierto sin sesión (por ejemplo uno viejo de /store-view/...)
+      // muestra la versión pública de esa tienda
+      const storeMatch = pathname?.match(/^\/store-view\/([^/?#]+)/);
+      router.replace((storeMatch ? `/tienda/${storeMatch[1]}` : LOGGED_OUT_ENTRY) as any);
     }
+    return;
+  }
 
-    // Con sesión pero sin haber aceptado la versión vigente: solo la
-    // pantalla de aceptación (y poder leer los textos)
-    if (user?.termsAcceptedVersion !== LEGAL.termsVersion) {
-      if (!inAcceptTerms && !inLegal) router.replace('/accept-terms' as any);
-      return;
-    }
+  // Con sesión pero sin haber aceptado la versión vigente de los términos
+  if (user?.termsAcceptedVersion !== LEGAL.termsVersion) {
+    if (!inAcceptTerms && !inLegal) router.replace('/accept-terms' as any);
+    return;
+  }
 
-    if (inAuthGroup || inAcceptTerms) router.replace('/(app)');
-  }, [isAuthenticated, loading, segments, user?.termsAcceptedVersion]);
+  if (inAuthGroup || inAcceptTerms) {
+    router.replace((takePendingPath() || '/(app)') as any);
+  }
+}, [isAuthenticated, loading, segments, pathname, user?.termsAcceptedVersion]);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

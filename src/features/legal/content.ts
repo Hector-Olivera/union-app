@@ -127,7 +127,7 @@ export const getPrivacyDocument = (): LegalDocument => {
       {
         heading: '4. Con quién se comparten',
         paragraphs: [
-          'Otros usuarios: el nombre y la foto de perfil se muestran en las conversaciones. Las tiendas públicas muestran su contenido y sus datos de contacto a cualquier usuario de la App.',
+          'Otros usuarios: el nombre y la foto de perfil se muestran en las conversaciones. Las tiendas públicas muestran su contenido y sus datos de contacto a cualquier persona que acceda a su dirección web, tenga o no cuenta, y pueden aparecer en las búsquedas de la App.',
           `Proveedores que tratan datos por cuenta de ${appName}: Google Firebase (autenticación, base de datos y alojamiento web), Google Sign-In, Cloudinary (almacenamiento y entrega de imágenes) y Sentry (informes de errores). Cada uno se rige también por su propia política de privacidad.`,
           'Autoridades, cuando una norma o una resolución judicial lo exija.',
         ],

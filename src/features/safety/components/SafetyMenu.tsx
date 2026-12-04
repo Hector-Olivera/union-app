@@ -115,7 +115,11 @@ export const SafetyMenu = ({ target, onBlocked }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  trigger: { padding: Spacing.xs },
+  trigger: { 
+    padding: Spacing.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+   },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', alignItems: 'center' },
   menu: {
     backgroundColor: Colors.dark.surface, borderRadius: Radius.lg, width: 260,

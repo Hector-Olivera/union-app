@@ -1,21 +1,20 @@
-import { Redirect } from 'expo-router';
 import { View, ActivityIndicator } from 'react-native';
+import { Redirect } from 'expo-router';
 import { useAuthStore } from '@stores/authStore';
+import { LOGGED_OUT_ENTRY } from '@constants/routes';
 import { Colors } from '@constants/theme';
 
 export default function Index() {
   const { isAuthenticated, loading } = useAuthStore();
 
-  // Mientras Firebase verifica la sesión guardada, mostramos loading
   if (loading) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center',
-        alignItems: 'center', backgroundColor: Colors.dark.background }}>
-        <ActivityIndicator size="large" color={Colors.brand.primary} />
+      <View style={{ flex: 1, backgroundColor: Colors.dark.background, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color={Colors.brand.secondary} />
       </View>
     );
   }
 
-  // Redirect declarativo — Expo Router lo maneja sin push manual
-  return <Redirect href={isAuthenticated ? '/(app)' : '/(auth)/login'} />;
+  if (isAuthenticated) return <Redirect href="/(app)" />;
+  return <Redirect href={LOGGED_OUT_ENTRY as any} />;
 }
