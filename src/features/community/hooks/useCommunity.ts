@@ -7,7 +7,7 @@ import type { StoreSummary } from '@/types/community';
 import type { Store } from '@/types/store';
 import { doc, updateDoc } from 'firebase/firestore';
 import { 
-  subscribeToStore, getRecentPublicStores, getUnvisitedStoresWithNews
+  subscribeToStore, subscribeToRecentPublicStores, subscribeToStoresWithNews,
  } from '@services/firebase/store';
 import { db } from '@/services/firebase/config';
 import { runSafely } from '@services/reportError';
@@ -113,18 +113,10 @@ const removeVisit = (storeId: string) => runSafely(async () => {
 }, 'remove-visit');
 
   const [newStores, setNewStores] = useState<Store[]>([]);
-  const [unvisitedNewsStores, setUnvisitedNewsStores] = useState<Store[]>([]);
+  const [newsStores, setNewsStores] = useState<Store[]>([]);
 
-  useEffect(() => {
-    getRecentPublicStores(30).then(setNewStores);
-  }, []);
-
-  useEffect(() => {
-    if (!user) return;
-    const visitedIds = (user.recentVisits || []).map(v => v.storeId);
-    const excludeIds = [...visitedIds, ...(user.favorites || [])];
-    getUnvisitedStoresWithNews(excludeIds).then(setUnvisitedNewsStores);
-  }, [user?.recentVisits, user?.favorites]);
+  useEffect(() => subscribeToRecentPublicStores(30, 12, setNewStores), []);
+  useEffect(() => subscribeToStoresWithNews(30, setNewsStores), []);
 
   // El ID de la tienda es el UID del dueño, así que comparar el ID alcanza
   const notBlocked = <T extends { id: string }>(items: T[]) =>
@@ -139,6 +131,13 @@ const removeVisit = (storeId: string) => runSafely(async () => {
 
   const search = async (queryText: string) => notBlocked(await searchPublicStores(queryText));
 
+  // "¿Te enteraste?": novedades de tiendas que todavía no visitaste ni guardaste
+  const seenIds = new Set([
+    ...(user?.recentVisits || []).map(v => v.storeId),
+    ...(user?.favorites || []),
+  ]);
+  const unvisitedNewsStores = newsStores.filter(s => !seenIds.has(s.id));
+  
   return {
     favoriteStores: visibleFavorites,
     recentStores: visibleRecents,

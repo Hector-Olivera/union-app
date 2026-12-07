@@ -1,6 +1,7 @@
 import {
   doc, getDoc, setDoc, updateDoc,
-  query, where, getDocs, limit,
+  query, where, getDocs, orderBy, limit,
+  deleteField,
   collection, serverTimestamp, onSnapshot
 } from 'firebase/firestore';
 import { db } from './config';
@@ -120,16 +121,21 @@ export const updateTodos = async (
   await setDoc(doc(db, 'stores', storeId), { todos }, { merge: true });
 };
 
-// Reescribe la lista completa de novedades
+// Guarda la lista de novedades y, en la misma operación, la fecha de la última:
+// con ese campo Firestore puede pedir "las más recientes" sin leer todas las tiendas
 export const updateAnnouncements = async (
   storeId: string,
   announcements: Announcement[]
 ): Promise<void> => {
-  await setDoc(doc(db, 'stores', storeId), { announcements }, { merge: true });
+  const latest = announcements[0]?.createdAt;
+  await setDoc(
+    doc(db, 'stores', storeId),
+    { announcements, latestAnnouncementAt: latest ?? deleteField() },
+    { merge: true }
+  );
 };
 
 const ANNOUNCEMENT_LIFETIME_HOURS = 36;
-
 // Filtra las novedades vencidas (más de 36hs) y, si encontró alguna
 // vencida, actualiza el documento en Firestore para persistir el borrado
 // en todos lados que lean esta tienda — no solo en memoria local.
@@ -189,25 +195,47 @@ export const getPublicStoreByOwner = async (ownerId: string): Promise<Store | nu
   return { id: doc.id, ...doc.data() } as Store;
 };
 
-// Tiendas públicas creadas en los últimos N días, más nuevas primero
-export const getRecentPublicStores = async (days: number = 30): Promise<Store[]> => {
-  const q = query(collection(db, 'stores'), where('isPublic', '==', true));
-  const snap = await getDocs(q);
-  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
-
-  return snap.docs
-    .map(d => ({ id: d.id, ...d.data() } as Store))
-    .filter(s => new Date(s.createdAt).getTime() > cutoff)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+// Las tiendas públicas más nuevas, en tiempo real. Firestore devuelve solo `max`.
+export const subscribeToRecentPublicStores = (
+  days: number,
+  max: number,
+  callback: (stores: Store[]) => void
+) => {
+  const cutoff = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  const q = query(
+    collection(db, 'stores'),
+    where('isPublic', '==', true),
+    where('createdAt', '>=', cutoff),
+    orderBy('createdAt', 'desc'),
+    limit(max)
+  );
+  return onSnapshot(
+    q,
+    (snap) => callback(snap.docs.map(d => ({ id: d.id, ...d.data() } as Store))),
+    (error) => { reportError(error, 'recent-stores-listener'); callback([]); }
+  );
 };
 
-// Tiendas públicas con novedades vigentes, excluyendo las que el usuario
-// ya visitó (favoritas o recientes) — para el feed "Te enteraste??"
-export const getUnvisitedStoresWithNews = async (excludeIds: string[]): Promise<Store[]> => {
-  const q = query(collection(db, 'stores'), where('isPublic', '==', true));
-  const snap = await getDocs(q);
-
-  return snap.docs
-    .map(d => filterExpiredAnnouncements({ id: d.id, ...d.data() } as Store))
-    .filter(s => !excludeIds.includes(s.id) && (s.announcements || []).length > 0);
+// Las tiendas públicas con una novedad vigente, la más reciente primero, en tiempo real
+export const subscribeToStoresWithNews = (
+  max: number,
+  callback: (stores: Store[]) => void
+) => {
+  const cutoff = new Date(Date.now() - ANNOUNCEMENT_LIFETIME_HOURS * 60 * 60 * 1000).toISOString();
+  const q = query(
+    collection(db, 'stores'),
+    where('isPublic', '==', true),
+    where('latestAnnouncementAt', '>=', cutoff),
+    orderBy('latestAnnouncementAt', 'desc'),
+    limit(max)
+  );
+  return onSnapshot(
+    q,
+    (snap) => callback(
+      snap.docs
+        .map(d => filterExpiredAnnouncements({ id: d.id, ...d.data() } as Store))
+        .filter(s => (s.announcements || []).length > 0)
+    ),
+    (error) => { reportError(error, 'news-stores-listener'); callback([]); }
+  );
 };

@@ -1,9 +1,11 @@
 import {
   doc, updateDoc, arrayUnion, arrayRemove,
-  collection, query, where, getDocs,
+  collection, query, where, getDocs, limit,
 } from 'firebase/firestore';
 import { db } from './config';
 import type { RecentVisit } from '@/types/community';
+import { parseQuery, matchesAllWords } from '@utils/searchTokens';
+import type{ Store } from '@/types/store';
 
 const MAX_RECENT_VISITS = 10;
 
@@ -30,18 +32,20 @@ export const recordVisit = async (
   return updated;
 };
 
-// Búsqueda simple del lado cliente: trae tiendas públicas y filtra
-// por coincidencia de texto en el nombre. Suficiente para el volumen
-// actual de tiendas 
-export const searchPublicStores = async (queryText: string) => {
-  const q = query(collection(db, 'stores'), where('isPublic', '==', true));
-  const snap = await getDocs(q);
-  const all = snap.docs.map(d => ({ id: d.id, ...d.data() })) as any[];
+// Búsqueda por nombre: Firestore devuelve como máximo 30 tiendas y siempre son
+// las actuales (no hay caché). Una búsqueda vacía no devuelve nada.
+export const searchPublicStores = async (queryText: string): Promise<Store[]> => {
+  const { words, serverWord } = parseQuery(queryText);
+  if (serverWord.length < 2) return [];
 
-  const normalized = queryText.trim().toLowerCase();
-  if (!normalized) return all;
+  const snap = await getDocs(query(
+    collection(db, 'stores'),
+    where('isPublic', '==', true),
+    where('searchTokens', 'array-contains', serverWord),
+    limit(30)
+  ));
 
-  return all.filter(store =>
-    store.name.toLowerCase().includes(normalized)
-  );
+  return snap.docs
+    .map(d => ({ id: d.id, ...d.data() } as Store))
+    .filter(s => matchesAllWords(s.name || '', words));
 };

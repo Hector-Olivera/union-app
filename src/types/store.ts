@@ -37,6 +37,8 @@ export type Store = {
     address?: string;
     instagram?: string;
   };
+  searchTokens?: string[];
+  latestAnnouncementAt?: string;
 };
 
 // Layout por defecto cuando el usuario activa su tienda.

@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuthStore } from '@stores/authStore';
 import { BrandLogo } from '@components/ui/BrandLogo';
 import { StoreInfoCard } from '@components/ui/StoreInfoCard';
-import { getRecentPublicStores, getUnvisitedStoresWithNews } from '@services/firebase/store';
+import { subscribeToRecentPublicStores, subscribeToStoresWithNews } from '@services/firebase/store';
 import { searchPublicStores } from '@services/firebase/community';
 import { reportError } from '@services/reportError';
 import type { Store } from '@/types/store';
@@ -47,13 +47,14 @@ export default function DiscoverScreen() {
   const [searching, setSearching] = useState(false);
   const [newStores, setNewStores] = useState<Store[]>([]);
   const [newsStores, setNewsStores] = useState<Store[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const [newLoaded, setNewLoaded] = useState(false);
+  const [newsLoaded, setNewsLoaded] = useState(false);
+  const loaded = newLoaded && newsLoaded;
 
   useEffect(() => {
-    Promise.all([getRecentPublicStores(30), getUnvisitedStoresWithNews([])])
-      .then(([recent, news]) => { setNewStores(recent); setNewsStores(news); })
-      .catch(e => reportError(e, 'public-discover'))
-      .finally(() => setLoaded(true));
+    const unsubNew = subscribeToRecentPublicStores(30, 12, (s) => { setNewStores(s); setNewLoaded(true); });
+    const unsubNews = subscribeToStoresWithNews(30, (s) => { setNewsStores(s); setNewsLoaded(true); });
+    return () => { unsubNew(); unsubNews(); };
   }, []);
 
   // Búsqueda con espera de 400 ms para no consultar en cada letra
