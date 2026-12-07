@@ -10,6 +10,7 @@ import { useBlockStore } from '@stores/blockStore';
 import { initMonitoring, setMonitoringUser, withMonitoring } from '@services/monitoring';
 import { LEGAL } from '@constants/legal';
 import { LOGGED_OUT_ENTRY } from '@constants/routes';
+import { useStoreSearchSync } from '@features/store/hooks/useStoreSearchSync';
 
 // Se inicializa una sola vez, antes de definir el componente
 initMonitoring();
@@ -20,6 +21,8 @@ function RootLayout() {
   const segments = useSegments();
   const { startBlocksListener, clearBlocks } = useBlockStore();
   const pathname = usePathname();
+  
+  useStoreSearchSync();
 
   useEffect(() => {
     setMonitoringUser(isAuthenticated && user ? user.id : null);
