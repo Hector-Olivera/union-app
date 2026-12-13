@@ -251,8 +251,10 @@ const styles = StyleSheet.create({
     gap: Spacing.md,
   },
   cardGridItem: {
-    flexBasis: '31%', 
-    minWidth: 290,     
+    flexBasis: 300, 
+    minWidth: 290, 
+    flexGrow: 1, 
+    maxWidth: 380,
   },
   messagesSplit: {
     flex: 1,

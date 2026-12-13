@@ -7,6 +7,7 @@ export type Product = {
   imageUrl?: string;
   order: number;
   createdAt: string;
+  category?: string;
 };
 
 // Datos que el formulario recolecta antes de crear el producto —
@@ -17,4 +18,5 @@ export type ProductFormData = {
                   // se convierte a number recién al guardar
   description: string;
   imageUrl?: string;
+  category?: string;
 };

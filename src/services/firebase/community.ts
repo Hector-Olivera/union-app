@@ -5,7 +5,7 @@ import {
 import { db } from './config';
 import type { RecentVisit } from '@/types/community';
 import { parseQuery, matchesAllWords } from '@utils/searchTokens';
-import type{ Store } from '@/types/store';
+import type { Store } from '@/types/store';
 
 const MAX_RECENT_VISITS = 10;
 
