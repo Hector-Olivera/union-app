@@ -4,6 +4,7 @@ import { useAppTheme } from '@hooks/useAppTheme';
 import { ProductFormModal } from '../ProductFormModal';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import { ConfirmDialog } from '@components/ui/ConfirmDialog';
+import { normalizeText } from '@utils/searchTokens';
 import type { Product, ProductFormData } from '@/types/product';
 
 type Props = {
@@ -19,6 +20,15 @@ export const ProductCatalogEditor = ({ products, loading, onAdd, onEdit, onRemov
   const [modalVisible, setModalVisible] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [productToDelete, setProductToDelete] = useState<Product | null>(null);
+  
+  // Categorías ya usadas en la tienda, para sugerirlas en el formulario
+  const existingCategories = Array.from(
+    new Map(
+      products
+        .filter(p => p.category?.trim())
+        .map(p => [normalizeText(p.category!), p.category!.trim()] as const)
+    ).values()
+  );
 
   const openCreate = () => {
     setEditingProduct(null);
@@ -95,6 +105,7 @@ export const ProductCatalogEditor = ({ products, loading, onAdd, onEdit, onRemov
         editingProduct={editingProduct}
         onClose={() => setModalVisible(false)}
         onSave={handleSave}
+        existingCategories={existingCategories}
       />
 
       <ConfirmDialog

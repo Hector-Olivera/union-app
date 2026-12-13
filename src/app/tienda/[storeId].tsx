@@ -87,7 +87,18 @@ export default function PublicStoreScreen() {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         <View style={styles.inner}>
-          <StoreSectionRenderer store={store} products={products} />
+          <StoreSectionRenderer
+            store={store}
+            products={products}
+            renderProductActions={(product, close) => (
+              <TouchableOpacity
+                style={styles.primaryButton}
+                onPress={() => { close(); goToAuth('/(auth)/login'); }}
+              >
+                <Text style={styles.primaryText}>Ingresá para escribir a la tienda</Text>
+              </TouchableOpacity>
+            )}
+          />
         </View>
       </ScrollView>
     </View>

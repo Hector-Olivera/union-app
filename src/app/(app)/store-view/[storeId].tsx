@@ -9,7 +9,7 @@ import { useAuthStore } from '@stores/authStore';
 import { useStoreStore } from '@stores/storeStore';
 import { useBlockStore } from '@stores/blockStore';
 import { SafetyMenu } from '@features/safety/components/SafetyMenu';
-import { Colors, Typography, Spacing } from '@constants/theme';
+import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import { useResponsiveLayout } from '@hooks/useResponsiveLayout';
 import { useProducts } from '@features/store/hooks/useProducts';
 import { useCommunity } from '@features/community/hooks/useCommunity';
@@ -125,7 +125,20 @@ export default function StoreViewScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <StoreSectionRenderer store={store} products={products} />
+        <StoreSectionRenderer
+          store={store}
+          products={products}
+          renderProductActions={(product, close) =>
+            user && user.id !== store.ownerId ? (
+              <TouchableOpacity
+                style={[styles.productAction, { backgroundColor: theme.primary }]}
+                onPress={() => { close(); handleMessage(); }}
+              >
+                <Text style={styles.productActionText}>Escribir a la tienda</Text>
+              </TouchableOpacity>
+            ) : null
+          }
+        />
       </ScrollView>
 
     </View>
@@ -186,4 +199,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  productAction: { height: 44, borderRadius: Radius.md, justifyContent: 'center', alignItems: 'center' },
+  productActionText: { color: '#fff', fontWeight: Typography.weights.semibold, fontSize: Typography.sizes.sm },
 });

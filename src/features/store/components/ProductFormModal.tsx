@@ -14,9 +14,10 @@ type Props = {
   editingProduct: Product | null; // null = modo crear, con datos = modo editar
   onClose: () => void;
   onSave: (data: ProductFormData) => Promise<void>;
+  existingCategories: string[];
 };
 
-export const ProductFormModal = ({ visible, editingProduct, onClose, onSave }: Props) => {
+export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, existingCategories }: Props) => {
   const { colors } = useAppTheme();
   const { isWeb } = useResponsiveLayout();
   const [name, setName] = useState('');
@@ -25,6 +26,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave }: P
   const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [category, setCategory] = useState('');
   
   // Cuando se abre el modal, precargamos los datos si estamos editando
   useEffect(() => {
@@ -33,6 +35,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave }: P
       setPrice(editingProduct ? String(editingProduct.price) : '');
       setDescription(editingProduct?.description || '');
       setImageUrl(editingProduct?.imageUrl);
+      setCategory(editingProduct?.category || '');
       setError(null);
     }
   }, [visible, editingProduct]);
@@ -48,7 +51,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave }: P
     }
     setError(null);
     setSaving(true);
-    await onSave({ name, price, description, imageUrl });
+    await onSave({ name, price, description, imageUrl, category });
     setSaving(false);
     onClose();
   };
@@ -107,6 +110,25 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave }: P
                 multiline
                 maxLength={150}
               />
+
+              <Text style={styles.label}>CATEGORÍA (opcional)</Text>
+                <TextInput
+                  style={styles.input}
+                  value={category}
+                  onChangeText={setCategory}
+                  placeholder="Ej: Remeras"
+                  placeholderTextColor={Colors.dark.icon}
+                  maxLength={30}
+                />
+                {existingCategories.length > 0 && (
+                  <View style={styles.suggestions}>
+                    {existingCategories.map(c => (
+                      <TouchableOpacity key={c} style={styles.suggestionChip} onPress={() => setCategory(c)}>
+                        <Text style={styles.suggestionText}>{c}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                )}
 
               {!!error && <Text style={styles.errorText}>{error}</Text>}
 
@@ -218,4 +240,10 @@ const styles = StyleSheet.create({
     maxWidth: 480,
     maxHeight: '80%',
   },
+  suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.xs, marginTop: Spacing.xs },
+  suggestionChip: {
+    paddingHorizontal: Spacing.sm, paddingVertical: 4, borderRadius: Radius.full,
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.15)',
+  },
+  suggestionText: { color: Colors.dark.icon, fontSize: Typography.sizes.xs },
 });

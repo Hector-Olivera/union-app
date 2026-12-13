@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
   loader: { marginVertical: Spacing.md },
   emptyText: { color: Colors.dark.icon, fontSize: Typography.sizes.sm, fontStyle: 'italic', marginBottom: Spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.md },
-  gridItem: { flexBasis: '31%', flexGrow: 1, minWidth: 240 },
+  gridItem: { flexBasis: 300, flexGrow: 1, minWidth: 240, maxWidth: 380 },
   primaryButton: {
     height: 40, paddingHorizontal: Spacing.lg, borderRadius: Radius.md,
     backgroundColor: Colors.brand.primary, justifyContent: 'center',
