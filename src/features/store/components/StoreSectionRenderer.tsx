@@ -29,9 +29,9 @@ export const StoreSectionRenderer = ({ store, products = [], renderProductAction
       {visibleSections.map((section) => {
         switch (section.type) {
           case 'logo':
-            return <View key={section.id} style={styles.fullWidth}><LogoSection storeName={store.name} primaryColor={theme.primary} logoUrl={store.logoUrl} /></View>;
+            return <View key={section.id} style={styles.fullWidth}><LogoSection storeName={store.name} primaryColor={theme.primary} logoUrl={store.logoUrl} size={store.logoSize} /></View>;
           case 'banner':
-            return <View key={section.id} style={styles.fullWidth}><BannerSection storeName={store.name} description={store.description} primaryColor={theme.primary} secondaryColor={theme.secondary} bannerUrl={store.bannerUrl} /></View>;
+            return <View key={section.id} style={styles.fullWidth}><BannerSection storeName={store.name} description={store.description} primaryColor={theme.primary} secondaryColor={theme.secondary} bannerUrl={store.bannerUrl} size={store.bannerSize} /></View>;
           case 'product_grid':
             return <View key={section.id} style={styles.fullWidth}><ProductGridSection key={section.id} primaryColor={theme.accent} products={products} renderProductActions={renderProductActions} /></View>;
           case 'carousel':

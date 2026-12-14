@@ -4,7 +4,7 @@ import {
   updateBusinessHours, updateTodos, updateAnnouncements,
  } from '@services/firebase/store';
 import type {
-   Store, StoreSection, BusinessHours, TodoItem, Announcement,
+   Store, StoreSection, BusinessHours, TodoItem, Announcement, SizePreset,
  } from '@/types/store';
  import { DEFAULT_BUSINESS_HOURS } from '@/types/store';
 
@@ -30,6 +30,8 @@ type StoreState = {
   updateCarouselImages: (images: string[]) => Promise<void>;
   updateContact: (contact: Store['contact']) => Promise<void>;
   updateIsPublic: (isPublic: boolean) => Promise<void>;
+  updateLogoSize: (size: SizePreset) => Promise<void>;
+  updateBannerSize: (size: SizePreset) => Promise<void>;
   clearStore: () => void;
 };
 
@@ -184,6 +186,20 @@ updateIsPublic: async (isPublic: boolean) => {
   if (!store) return;
   set({ store: { ...store, isPublic } });
   await updateStore(store.id, { isPublic });
+},
+
+updateLogoSize: async (size) => {
+  const { store } = get();
+  if (!store) return;
+  set({ store: { ...store, logoSize: size } });
+  await updateStore(store.id, { logoSize: size });
+},
+
+updateBannerSize: async (size) => {
+  const { store } = get();
+  if (!store) return;
+  set({ store: { ...store, bannerSize: size } });
+  await updateStore(store.id, { bannerSize: size });
 },
 
   clearStore: () => set({ store: null }),
