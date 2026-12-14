@@ -107,7 +107,6 @@ export default function RegisterScreen() {
             />
           </View>
 
-           {Platform.OS !== 'web' && (
               <>
                 <AuthDivider />
 
@@ -122,7 +121,6 @@ export default function RegisterScreen() {
                   loading={googleLoading}
                 />
               </>
-            )}
 
           <View style={authStyles.footer}>
             <Text style={authStyles.footerText}>¿Ya tenés cuenta? </Text>

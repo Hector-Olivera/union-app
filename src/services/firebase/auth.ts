@@ -9,6 +9,8 @@ import {
   sendEmailVerification, reload, updateProfile, deleteUser,
   EmailAuthProvider, reauthenticateWithCredential, updatePassword,
   type User as FirebaseUser,
+  reauthenticateWithPopup,
+  GoogleAuthProvider, browserPopupRedirectResolver,
 } from 'firebase/auth';
 import { doc, deleteDoc, collection, getDocs, 
   getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -148,13 +150,16 @@ export const hasPasswordProvider = (): boolean =>
 export const deleteAccount = async (password?: string): Promise<void> => {
   const user = auth.currentUser;
   if (!user || !user.email) throw new Error('No hay sesión activa');
-  // En web no hay Google Sign-In, así que las cuentas de Google no pueden
-  // reautenticarse acá: se eliminan desde la app o por correo.
-  if (!hasPasswordProvider() || !password) {
-    throw Object.assign(new Error('Se necesita la contraseña'), { code: 'app/requires-password' });
+  if (hasPasswordProvider()) {
+    if (!password) {
+      throw Object.assign(new Error('Se necesita la contraseña'), { code: 'app/requires-password' });
+    }
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
+  } else {
+    // Cuenta de Google: se reautentica con la ventana de Google
+    await reauthenticateWithPopup(user, new GoogleAuthProvider(), browserPopupRedirectResolver);
   }
 
-  await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, password));
   await cleanUpUserData(user.uid);
   await deleteUser(user);
 };

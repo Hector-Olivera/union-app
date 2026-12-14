@@ -91,7 +91,6 @@ export default function LoginScreen() {
               loading={loading}
             />
 
-            {Platform.OS !== 'web' && (
               <>
                 <AuthDivider />
 
@@ -106,7 +105,6 @@ export default function LoginScreen() {
                   loading={googleLoading}
                 />
               </>
-            )}
 
             <TouchableOpacity style={styles.forgotPassword} 
               onPress={() => router.push('/(auth)/forgot-password')}>
