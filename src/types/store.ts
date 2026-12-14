@@ -8,6 +8,8 @@ export type StoreSectionType =
   | 'hours'
   | 'announcements'; 
 
+export type SizePreset = 'sm' | 'md' | 'lg';
+
 export type StoreSection = {
   id: string;
   type: StoreSectionType;
@@ -39,6 +41,8 @@ export type Store = {
   };
   searchTokens?: string[];
   latestAnnouncementAt?: string;
+  logoSize?: SizePreset;
+  bannerSize?: SizePreset;
 };
 
 // Layout por defecto cuando el usuario activa su tienda.

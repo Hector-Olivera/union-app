@@ -1,6 +1,8 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { Typography } from '@constants/theme';
 import { useResponsiveLayout } from '@hooks/useResponsiveLayout';
+import { SizePreset } from '@/types/store';
+import { BANNER_HEIGHTS } from '@/constants/storeSizes';
 
 type Props = {
   storeName: string;
@@ -8,17 +10,18 @@ type Props = {
   primaryColor: string;
   secondaryColor: string;
   bannerUrl?: string;
+  size?: SizePreset;
 };
 
 export const BannerSection = ({
-   storeName, description, primaryColor, secondaryColor, bannerUrl
+   storeName, description, primaryColor, secondaryColor, bannerUrl, size = 'md'
    }: Props) => {
     const { isWeb } = useResponsiveLayout();
-    const bannerHeight = isWeb ? 190 : 90;
+    const bannerHeight = BANNER_HEIGHTS[isWeb ? 'web' : 'mobile'][size];
 
   if (bannerUrl) {
     return (
-      <View style={[styles.container, { minHeight: bannerHeight }]}>
+      <View style={[styles.container, { height: bannerHeight }]}>
         <Image source={{ uri: bannerUrl }} style={styles.bannerImage} resizeMode="cover" />
       </View>
     );

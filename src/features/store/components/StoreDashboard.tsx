@@ -23,6 +23,7 @@ import { AboutContactEditor } from './management/AboutContactEditor';
 import type { Store, StoreSectionType } from '@/types/store';
 import { SplitScreenLayout } from '@/components/ui/SplitScreenLayout';
 import { useShareStore } from '@utils/storeLink';
+import { SizePicker } from './management/SizePicker';
 
 
 
@@ -41,6 +42,7 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
   const {
       updateStoreName, updateHours, addTodo, toggleTodo, deleteTodo,
       addAnnouncement, deleteAnnouncement, updateLogoUrl, updateBannerUrl, updateIsPublic,
+      updateLogoSize, updateBannerSize,
     } = useStoreStore();
 
   const [editingName, setEditingName] = useState(false);
@@ -259,27 +261,33 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
             </TouchableOpacity>
 
             {editingSectionType === 'logo' && (
-              <ImagePickerField
-                currentUrl={store.logoUrl}
-                onUploaded={updateLogoUrl}
-                aspectRatio={[1, 1]}
-                label="LOGO DE LA TIENDA"
-                folder="union-app/logos"
-                height={100}
-                placeholderIcon="🏪"
-              />
+              <>
+                <ImagePickerField
+                  currentUrl={store.logoUrl}
+                  onUploaded={updateLogoUrl}
+                  aspectRatio={[1, 1]}
+                  label="LOGO DE LA TIENDA"
+                  folder="union-app/logos"
+                  height={100}
+                  placeholderIcon="🏪"
+                />
+                <SizePicker label="TAMAÑO DEL LOGO" value={store.logoSize ?? 'md'} onChange={updateLogoSize} />
+              </>
             )}
 
             {editingSectionType === 'banner' && (
-              <ImagePickerField
-                currentUrl={store.bannerUrl}
-                onUploaded={updateBannerUrl}
-                aspectRatio={[16, 9]}
-                label="BANNER"
-                folder="union-app/banners"
-                height={useSplitLayout ? 140 : 90}
-                placeholderIcon="🖼"
-              />
+              <>
+                <ImagePickerField
+                  currentUrl={store.bannerUrl}
+                  onUploaded={updateBannerUrl}
+                  aspectRatio={[16, 9]}
+                  label="BANNER"
+                  folder="union-app/banners"
+                  height={useSplitLayout ? 140 : 90}
+                  placeholderIcon="🖼"
+                />
+                <SizePicker label="TAMAÑO DEL BANNER" value={store.bannerSize ?? 'md'} onChange={updateBannerSize} />
+              </>
             )}
 
             {editingSectionType === 'carousel' && (

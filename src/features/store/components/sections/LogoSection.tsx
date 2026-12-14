@@ -1,24 +1,31 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
-import { Radius } from '@constants/theme';
+import { LOGO_SIZES } from '@constants/storeSizes';
+import type { SizePreset } from '@/types/store';
 
 type Props = {
   storeName: string;
   primaryColor: string;
   logoUrl?: string;
+  size?: SizePreset;
 };
 
-// Sección logo: por ahora muestra la inicial del nombre.
-// Cuando exista subida de imágenes, recibe logoUrl y renderiza <Image>.
-export const LogoSection = ({ storeName, primaryColor, logoUrl }: Props) => {
+export const LogoSection = ({ storeName, primaryColor, logoUrl, size = 'md' }: Props) => {
+  const px = LOGO_SIZES[size];
+  const radius = px * 0.2;
   const initial = storeName.charAt(0).toUpperCase();
 
   return (
     <View style={styles.container}>
       {logoUrl ? (
-        <Image source={{ uri: logoUrl }} style={styles.logoImage} resizeMode="cover" />
+        <Image source={{ uri: logoUrl }} style={{ width: px, height: px, borderRadius: radius }} resizeMode="cover" />
       ) : (
-        <View style={[styles.logo, { backgroundColor: primaryColor }]}>
-          <Text style={styles.logoText}>{initial}</Text>
+        <View
+          style={{
+            width: px, height: px, borderRadius: radius, backgroundColor: primaryColor,
+            justifyContent: 'center', alignItems: 'center',
+          }}
+        >
+          <Text style={[styles.logoText, { fontSize: px * 0.45 }]}>{initial}</Text>
         </View>
       )}
     </View>
@@ -26,25 +33,6 @@ export const LogoSection = ({ storeName, primaryColor, logoUrl }: Props) => {
 };
 
 const styles = StyleSheet.create({
-  container: {
-    alignItems: 'center',
-    paddingVertical: 24,
-  },
-  logo: {
-    width: 80,
-    height: 80,
-    borderRadius: Radius.lg,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  logoImage: {
-    width: 80,
-    height: 80,
-    borderRadius: Radius.lg,
-  },
-  logoText: {
-    color: '#fff',
-    fontSize: 36,
-    fontWeight: '900',
-  },
+  container: { alignItems: 'center', paddingVertical: 24 },
+  logoText: { color: '#fff', fontWeight: '900' },
 });
