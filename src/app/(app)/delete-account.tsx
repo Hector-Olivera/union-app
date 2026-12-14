@@ -18,8 +18,7 @@ export default function DeleteAccountScreen() {
   const [showConfirm, setShowConfirm] = useState(false);
 
   const needsPassword = hasPasswordProvider();
-  // En web no hay Google Sign-In: una cuenta de Google no se puede reautenticar ahí
-  const canDeleteHere = needsPassword || Platform.OS !== 'web';
+  const canDeleteHere = true;
 
   const handleRequestDelete = () => {
     if (needsPassword && !password) {
