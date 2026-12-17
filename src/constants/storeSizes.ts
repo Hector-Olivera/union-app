@@ -5,3 +5,9 @@ export const BANNER_HEIGHTS = {
   web:    { sm: 160, md: 280, lg: 380 },
   mobile: { sm: 100, md: 140, lg: 200 },
 } as const;
+
+export const LOGO_ALIGN_OPTIONS = [
+  { id: 'left', label: 'Izquierda' },
+  { id: 'center', label: 'Centro' },
+  { id: 'right', label: 'Derecha' },
+] as const;

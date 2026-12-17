@@ -29,7 +29,7 @@ export const StoreSectionRenderer = ({ store, products = [], renderProductAction
       {visibleSections.map((section) => {
         switch (section.type) {
           case 'logo':
-            return <View key={section.id} style={styles.fullWidth}><LogoSection storeName={store.name} primaryColor={theme.primary} logoUrl={store.logoUrl} size={store.logoSize} /></View>;
+            return <View key={section.id} style={styles.fullWidth}><LogoSection storeName={store.name} primaryColor={theme.primary} logoUrl={store.logoUrl} size={store.logoSize} align={store.logoAlign} /></View>;
           case 'banner':
             return <View key={section.id} style={styles.fullWidth}><BannerSection storeName={store.name} description={store.description} primaryColor={theme.primary} secondaryColor={theme.secondary} bannerUrl={store.bannerUrl} size={store.bannerSize} /></View>;
           case 'product_grid':
