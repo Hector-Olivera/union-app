@@ -8,6 +8,8 @@ import { useResponsiveLayout } from '@hooks/useResponsiveLayout';
 import { ImagePickerField } from './ImagePickerField';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import type { Product, ProductFormData } from '@/types/product';
+import { getProductImages } from '@/utils/productImages';
+import { ProductImagesEditor } from './management/ProductImagesEditor';
 
 type Props = {
   visible: boolean;
@@ -23,7 +25,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
   const [name, setName] = useState('');
   const [price, setPrice] = useState('');
   const [description, setDescription] = useState('');
-  const [imageUrl, setImageUrl] = useState<string | undefined>(undefined);
+  const [images, setImages] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [category, setCategory] = useState('');
@@ -34,7 +36,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
       setName(editingProduct?.name || '');
       setPrice(editingProduct ? String(editingProduct.price) : '');
       setDescription(editingProduct?.description || '');
-      setImageUrl(editingProduct?.imageUrl);
+      setImages(getProductImages(editingProduct));
       setCategory(editingProduct?.category || '');
       setError(null);
     }
@@ -51,7 +53,10 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
     }
     setError(null);
     setSaving(true);
-    await onSave({ name, price, description, imageUrl, category });
+    await onSave({
+      name, price, description, category,
+      imageUrl: images[0] || '',
+      imageUrls: images, });
     setSaving(false);
     onClose();
   };
@@ -70,15 +75,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
                 {editingProduct ? 'Editar producto' : 'Nuevo producto'}
               </Text>
 
-              <ImagePickerField
-                currentUrl={imageUrl}
-                onUploaded={setImageUrl}
-                aspectRatio={[1, 1]}
-                label="FOTO DEL PRODUCTO"
-                folder="union-app/products"
-                height={140}
-                placeholderIcon="📦"
-              />
+              <ProductImagesEditor images={images} onChange={setImages} />
 
               <Text style={styles.label}>NOMBRE</Text>
               <TextInput

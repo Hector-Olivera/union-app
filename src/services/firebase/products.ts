@@ -23,6 +23,7 @@ export const createProduct = async (
     order,
     createdAt: new Date().toISOString(),
     category: (data.category || '').trim().slice(0, 30),
+    imageUrls: (data.imageUrls || []).slice(0, 3),
   });
 };
 
@@ -37,6 +38,7 @@ export const updateProduct = async (
   if (data.description !== undefined) updates.description = data.description.trim();
   if (data.imageUrl !== undefined) updates.imageUrl = data.imageUrl;
   if (data.category !== undefined) updates.category = data.category.trim().slice(0, 30);
+  if (data.imageUrls !== undefined) updates.imageUrls = data.imageUrls.slice(0, 3);
 
   await updateDoc(doc(db, 'stores', storeId, 'products', productId), updates);
 };
