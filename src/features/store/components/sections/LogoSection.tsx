@@ -1,21 +1,24 @@
 import { View, Text, Image, StyleSheet } from 'react-native';
 import { LOGO_SIZES } from '@constants/storeSizes';
-import type { SizePreset } from '@/types/store';
+import type { SizePreset, LogoAlign } from '@/types/store';
 
 type Props = {
   storeName: string;
   primaryColor: string;
   logoUrl?: string;
   size?: SizePreset;
+  align?: LogoAlign;
 };
 
-export const LogoSection = ({ storeName, primaryColor, logoUrl, size = 'md' }: Props) => {
+const ALIGN_TO_FLEX = { left: 'flex-start', center: 'center', right: 'flex-end' } as const;
+
+export const LogoSection = ({ storeName, primaryColor, logoUrl, size = 'md', align = 'center' }: Props) => {
   const px = LOGO_SIZES[size];
   const radius = px * 0.2;
   const initial = storeName.charAt(0).toUpperCase();
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { alignItems: ALIGN_TO_FLEX[align] }]}>
       {logoUrl ? (
         <Image source={{ uri: logoUrl }} style={{ width: px, height: px, borderRadius: radius }} resizeMode="cover" />
       ) : (
@@ -33,6 +36,6 @@ export const LogoSection = ({ storeName, primaryColor, logoUrl, size = 'md' }: P
 };
 
 const styles = StyleSheet.create({
-  container: { alignItems: 'center', paddingVertical: 24 },
+  container: { paddingVertical: 24 },
   logoText: { color: '#fff', fontWeight: '900' },
 });

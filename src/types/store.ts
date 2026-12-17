@@ -10,6 +10,8 @@ export type StoreSectionType =
 
 export type SizePreset = 'sm' | 'md' | 'lg';
 
+export type LogoAlign = 'left' | 'center' | 'right';
+
 export type StoreSection = {
   id: string;
   type: StoreSectionType;
@@ -43,6 +45,7 @@ export type Store = {
   latestAnnouncementAt?: string;
   logoSize?: SizePreset;
   bannerSize?: SizePreset;
+  logoAlign?: LogoAlign;
 };
 
 // Layout por defecto cuando el usuario activa su tienda.

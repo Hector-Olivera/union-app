@@ -24,6 +24,8 @@ import type { Store, StoreSectionType } from '@/types/store';
 import { SplitScreenLayout } from '@/components/ui/SplitScreenLayout';
 import { useShareStore } from '@utils/storeLink';
 import { SizePicker } from './management/SizePicker';
+import { ChoicePicker } from './management/ChoicePicker';
+import { LOGO_ALIGN_OPTIONS } from '@/constants/storeSizes';
 
 
 
@@ -42,9 +44,9 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
   const {
       updateStoreName, updateHours, addTodo, toggleTodo, deleteTodo,
       addAnnouncement, deleteAnnouncement, updateLogoUrl, updateBannerUrl, updateIsPublic,
-      updateLogoSize, updateBannerSize,
+      updateLogoSize, updateBannerSize, updateLogoAlign,
     } = useStoreStore();
-
+//SizePicker
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(store.name);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -271,7 +273,17 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
                   height={100}
                   placeholderIcon="🏪"
                 />
-                <SizePicker label="TAMAÑO DEL LOGO" value={store.logoSize ?? 'md'} onChange={updateLogoSize} />
+                <SizePicker 
+                  label="TAMAÑO DEL LOGO" 
+                  value={store.logoSize ?? 'md'} 
+                  onChange={updateLogoSize} 
+                />
+                <ChoicePicker
+                  label="POSICIÓN DEL LOGO"
+                  options={LOGO_ALIGN_OPTIONS}
+                  value={store.logoAlign ?? 'center'}
+                  onChange={updateLogoAlign}
+                />
               </>
             )}
 
