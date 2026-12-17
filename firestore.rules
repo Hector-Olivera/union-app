@@ -63,9 +63,13 @@ function canSendMessage(conversationId) {
                 && resource.data.ownerId == request.auth.uid;
 
   match /products/{productId} {
-    allow read: if storeVisible(storeId);
-    allow write: if isSignedIn()
-                 && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid;
+      allow read: if storeVisible(storeId);
+      allow create, update: if isSignedIn()
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid
+          && (!('imageUrls' in request.resource.data) || request.resource.data.imageUrls.size() <= 3);
+
+      allow delete: if isSignedIn()
+          && get(/databases/$(database)/documents/stores/$(storeId)).data.ownerId == request.auth.uid;
   }
 }
 
