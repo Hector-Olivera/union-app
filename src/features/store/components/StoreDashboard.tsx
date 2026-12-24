@@ -26,6 +26,7 @@ import { useShareStore } from '@utils/storeLink';
 import { SizePicker } from './management/SizePicker';
 import { ChoicePicker } from './management/ChoicePicker';
 import { LOGO_ALIGN_OPTIONS } from '@/constants/storeSizes';
+import { OrderSettingsEditor } from './management/OrderSettingsEditor';
 
 
 
@@ -105,6 +106,8 @@ export const StoreDashboard = ({ store, onUpdateLayout, onUpdateTheme }: Props) 
 
   const renderManagementContent = () => (
   <>
+    <OrderSettingsEditor />
+    <View style={styles.divider} />
     <BusinessHoursEditor
       hours={store.businessHours}
       onUpdate={updateHours}

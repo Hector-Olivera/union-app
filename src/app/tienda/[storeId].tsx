@@ -12,6 +12,10 @@ import { useShareStore } from '@utils/storeLink';
 import { setPendingPath } from '@utils/pendingRedirect';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import { useResponsiveLayout } from '@hooks/useResponsiveLayout';
+import { useStoreCart } from '@features/cart/hooks/useStoreCart';
+import { CartBar } from '@features/cart/components/CartBar';
+import { CartSheet } from '@features/cart/components/CartSheet';
+import { useState } from 'react';
 
 // Vista pública de una tienda: se abre con el enlace compartido, sin necesidad de cuenta.
 export default function PublicStoreScreen() {
@@ -23,6 +27,8 @@ export default function PublicStoreScreen() {
   const { store, loading } = useStorePreview(storeId || null);
   const { products } = useProducts(store?.id);
   const { share, copied } = useShareStore();
+  const cart = useStoreCart(store ?? null, products);
+  const [cartOpen, setCartOpen] = useState(false);
   const { useSplitLayout } = useResponsiveLayout();
 
   // Quien ya tiene sesión usa la vista completa de la app (mensajes, favoritos)
@@ -90,6 +96,7 @@ export default function PublicStoreScreen() {
           <StoreSectionRenderer
             store={store}
             products={products}
+            onAddToCart={cart.enabled ? cart.add : undefined}
             renderProductActions={(product, close) => (
               <TouchableOpacity
                 style={styles.primaryButton}
@@ -101,6 +108,21 @@ export default function PublicStoreScreen() {
           />
         </View>
       </ScrollView>
+
+
+      {cart.enabled && store && (
+        <>
+          <CartBar count={cart.count} total={cart.total} color={theme.primary} onPress={() => setCartOpen(true)} />
+          <CartSheet
+            visible={cartOpen}
+            onClose={() => setCartOpen(false)}
+            storeId={store.id}
+            storeName={store.name}
+            color={theme.primary}
+            cart={cart}
+          />
+        </>
+      )}
     </View>
   );
 }

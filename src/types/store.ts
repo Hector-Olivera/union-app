@@ -12,6 +12,17 @@ export type SizePreset = 'sm' | 'md' | 'lg';
 
 export type LogoAlign = 'left' | 'center' | 'right';
 
+export type OrderChannel = 'whatsapp' | 'email';
+
+export type OrderSettings = {
+  enabled: boolean;
+  channel: OrderChannel;
+  // Se guardan siempre las dos, aunque una esté vacía: así, al actualizar, nunca
+  // queda un dato viejo mezclado
+  whatsapp: string; // solo dígitos, con código de país
+  email: string;
+};
+
 export type StoreSection = {
   id: string;
   type: StoreSectionType;
@@ -46,6 +57,7 @@ export type Store = {
   logoSize?: SizePreset;
   bannerSize?: SizePreset;
   logoAlign?: LogoAlign;
+  orderSettings?: OrderSettings;
 };
 
 // Layout por defecto cuando el usuario activa su tienda.

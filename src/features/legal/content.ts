@@ -25,6 +25,7 @@ export const getTermsDocument = (): LegalDocument => {
         paragraphs: [
           'La App es una plataforma que permite crear una tienda virtual, publicar productos y novedades, descubrir tiendas de la comunidad y comunicarse mediante mensajes.',
           `${appName} no vende los productos ni presta los servicios publicados por las tiendas, y no interviene, procesa ni garantiza pagos, entregas, intercambios o acuerdos entre usuarios. Cada operación es responsabilidad exclusiva de las partes que la realizan.`,
+          'Los pedidos armados en la App se envían desde el dispositivo del usuario directamente a la tienda, por WhatsApp o correo electrónico, según lo que cada tienda haya elegido. La App no procesa pagos ni interviene en la venta: el precio final, la disponibilidad, la entrega y el pago se acuerdan directamente con la tienda.',
         ],
       },
       {
@@ -115,6 +116,7 @@ export const getPrivacyDocument = (): LegalDocument => {
           'Actividad en la App: tiendas favoritas, tiendas visitadas recientemente, tema elegido, usuarios bloqueados y reportes enviados.',
           'La cámara se usa solo para escanear códigos QR: las imágenes de la cámara no se guardan ni se envían. El acceso a la galería se usa únicamente para elegir las imágenes que el usuario decide subir.',
           'La App no utiliza publicidad ni analítica de comportamiento. Para detectar y corregir fallas se recopilan informes técnicos de errores: versión de la App, modelo y sistema operativo del dispositivo, detalle técnico del error y un identificador interno de usuario, sin nombre ni correo.',
+          'El pedido que se está armando se guarda solo en el dispositivo hasta que se envía o se vacía. Al enviarlo, su contenido y el nombre que la persona haya escrito llegan a la tienda por WhatsApp o correo, servicios que se rigen por sus propias políticas de privacidad.',
         ],
       },
       {
@@ -128,6 +130,7 @@ export const getPrivacyDocument = (): LegalDocument => {
         heading: '4. Con quién se comparten',
         paragraphs: [
           'Otros usuarios: el nombre y la foto de perfil se muestran en las conversaciones. Las tiendas públicas muestran su contenido y sus datos de contacto a cualquier persona que acceda a su dirección web, tenga o no cuenta, y pueden aparecer en las búsquedas de la App.',
+          'El número de WhatsApp o el correo que una tienda configura para recibir pedidos es visible para quienes vean su tienda.',
           `Proveedores que tratan datos por cuenta de ${appName}: Google Firebase (autenticación, base de datos y alojamiento web), Google Sign-In, Cloudinary (almacenamiento y entrega de imágenes) y Sentry (informes de errores). Cada uno se rige también por su propia política de privacidad.`,
           'Autoridades, cuando una norma o una resolución judicial lo exija.',
         ],

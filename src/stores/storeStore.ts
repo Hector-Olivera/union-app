@@ -6,6 +6,7 @@ import {
 import type {
    Store, StoreSection, BusinessHours, TodoItem, Announcement, SizePreset,
    LogoAlign,
+   OrderSettings,
  } from '@/types/store';
  import { DEFAULT_BUSINESS_HOURS } from '@/types/store';
 
@@ -34,6 +35,7 @@ type StoreState = {
   updateLogoSize: (size: SizePreset) => Promise<void>;
   updateBannerSize: (size: SizePreset) => Promise<void>;
   updateLogoAlign: (align: LogoAlign) => Promise<void>;
+  updateOrderSettings: (settings: OrderSettings) => Promise<void>;
   clearStore: () => void;
 };
 
@@ -209,6 +211,13 @@ updateLogoAlign: async (align) => {
   if (!store) return;
   set({ store: { ...store, logoAlign: align } });
   await updateStore(store.id, { logoAlign: align });
+},
+
+updateOrderSettings: async (settings) => {
+  const { store } = get();
+  if (!store) return;
+  set({ store: { ...store, orderSettings: settings } });
+  await updateStore(store.id, { orderSettings: settings });
 },
 
   clearStore: () => set({ store: null }),
