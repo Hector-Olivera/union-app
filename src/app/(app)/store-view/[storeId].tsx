@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { View, Text, ScrollView, ActivityIndicator, StyleSheet, TouchableOpacity } from 'react-native';
 import { useLocalSearchParams, router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -16,6 +16,9 @@ import { useCommunity } from '@features/community/hooks/useCommunity';
 import { getOrCreateConversation } from '@services/firebase/messaging';
 import { Ionicons } from '@expo/vector-icons';
 import { useShareStore } from '@utils/storeLink';
+import { useStoreCart } from '@features/cart/hooks/useStoreCart';
+import { CartBar } from '@features/cart/components/CartBar';
+import { CartSheet } from '@features/cart/components/CartSheet';
 
 
 // Vista pública de una tienda — lo que ve cualquier visitante.
@@ -33,6 +36,8 @@ export default function StoreViewScreen() {
   const { useSplitLayout } = useResponsiveLayout();
   const ownerBlocked = useBlockStore(s => !!store && s.blockedIds.includes(store.ownerId));
   const { share, copied } = useShareStore();
+  const cart = useStoreCart(store ?? null, products, user?.id === store?.ownerId);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     if (store?.id) visitStore(store.id);
@@ -138,8 +143,24 @@ export default function StoreViewScreen() {
               </TouchableOpacity>
             ) : null
           }
+          onAddToCart={cart.enabled ? cart.add : undefined}
         />
       </ScrollView>
+      
+
+      {cart.enabled && store && (
+        <>
+          <CartBar count={cart.count} total={cart.total} color={theme.primary} onPress={() => setCartOpen(true)} />
+          <CartSheet
+            visible={cartOpen}
+            onClose={() => setCartOpen(false)}
+            storeId={store.id}
+            storeName={store.name}
+            color={theme.primary}
+            cart={cart}
+          />
+        </>
+      )}
 
     </View>
   );

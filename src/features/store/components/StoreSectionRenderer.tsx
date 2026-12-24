@@ -16,9 +16,10 @@ type Props = {
   store: Store;
   products?: Product[];
   renderProductActions?: (product: Product, close: () => void) => ReactNode;
+  onAddToCart?: (product: Product, quantity: number) => boolean;
 };
 
-export const StoreSectionRenderer = ({ store, products = [], renderProductActions }: Props) => {
+export const StoreSectionRenderer = ({ store, products = [], renderProductActions, onAddToCart }: Props) => {
   const theme = THEME_OPTIONS.find(t => t.id === store.themeId) || THEME_OPTIONS[0];
   const visibleSections = store.layout
     .filter(s => s.visible)
@@ -33,7 +34,7 @@ export const StoreSectionRenderer = ({ store, products = [], renderProductAction
           case 'banner':
             return <View key={section.id} style={styles.fullWidth}><BannerSection storeName={store.name} description={store.description} primaryColor={theme.primary} secondaryColor={theme.secondary} bannerUrl={store.bannerUrl} size={store.bannerSize} /></View>;
           case 'product_grid':
-            return <View key={section.id} style={styles.fullWidth}><ProductGridSection key={section.id} primaryColor={theme.accent} products={products} renderProductActions={renderProductActions} /></View>;
+            return <View key={section.id} style={styles.fullWidth}><ProductGridSection key={section.id} primaryColor={theme.accent} products={products} renderProductActions={renderProductActions} onAddToCart={onAddToCart} /></View>;
           case 'carousel':
             return <View key={section.id} style={styles.fullWidth}><CarouselSection primaryColor={theme.primary} images={store.carouselImages} /></View>;
           case 'about':

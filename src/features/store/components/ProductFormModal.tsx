@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { 
-  View, Text, TextInput, TouchableOpacity, Modal,
+  View, Text, TouchableOpacity, Modal,
   ScrollView, StyleSheet, KeyboardAvoidingView, Platform 
 } from 'react-native';
 import { useAppTheme } from '@hooks/useAppTheme';
@@ -10,6 +10,7 @@ import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import type { Product, ProductFormData } from '@/types/product';
 import { getProductImages } from '@/utils/productImages';
 import { ProductImagesEditor } from './management/ProductImagesEditor';
+import { FocusInput } from '@/components/ui/FocusInput';
 
 type Props = {
   visible: boolean;
@@ -78,7 +79,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
               <ProductImagesEditor images={images} onChange={setImages} />
 
               <Text style={styles.label}>NOMBRE</Text>
-              <TextInput
+              <FocusInput
                 style={styles.input}
                 value={name}
                 onChangeText={setName}
@@ -88,7 +89,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
               />
 
               <Text style={styles.label}>PRECIO</Text>
-              <TextInput
+              <FocusInput
                 style={styles.input}
                 value={price}
                 onChangeText={setPrice}
@@ -98,7 +99,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
               />
 
               <Text style={styles.label}>DESCRIPCIÓN (opcional)</Text>
-              <TextInput
+              <FocusInput
                 style={[styles.input, styles.textArea]}
                 value={description}
                 onChangeText={setDescription}
@@ -109,7 +110,7 @@ export const ProductFormModal = ({ visible, editingProduct, onClose, onSave, exi
               />
 
               <Text style={styles.label}>CATEGORÍA (opcional)</Text>
-                <TextInput
+                <FocusInput
                   style={styles.input}
                   value={category}
                   onChangeText={setCategory}

@@ -3,6 +3,7 @@ import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { ScrollWithArrows } from '@components/ui/ScrollWithArrows';
 import { ProductDetailModal } from './ProductDetailModal';
 import { normalizeText } from '@utils/searchTokens';
+import { formatPrice } from '@utils/orderMessage';
 import { Colors, Typography, Spacing, Radius } from '@constants/theme';
 import type { Product } from '@/types/product';
 
@@ -11,6 +12,7 @@ type Props = {
   products: Product[];
   // Acciones del detalle (por ejemplo "Escribir a la tienda"); las define cada pantalla
   renderProductActions?: (product: Product, close: () => void) => ReactNode;
+  onAddToCart?: (product: Product, quantity: number) => boolean;
 };
 
 const ALL = '__all__';
@@ -21,7 +23,7 @@ const groupOf = (p: Product): string => {
   return label ? normalizeText(label) : NONE;
 };
 
-export const ProductGridSection = ({ primaryColor, products, renderProductActions }: Props) => {
+export const ProductGridSection = ({ primaryColor, products, renderProductActions, onAddToCart }: Props) => {
   const [active, setActive] = useState(ALL);
   const [selected, setSelected] = useState<Product | null>(null);
 
@@ -97,7 +99,7 @@ export const ProductGridSection = ({ primaryColor, products, renderProductAction
                     <View style={[styles.cardImage, { backgroundColor: `${primaryColor}15` }]} />
                   )}
                   <Text style={styles.cardLabel} numberOfLines={1}>{product.name}</Text>
-                  <Text style={[styles.cardPrice, { color: primaryColor }]}>${product.price.toFixed(2)}</Text>
+                  <Text style={[styles.cardPrice, { color: primaryColor }]}>{formatPrice(product.price)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -110,6 +112,7 @@ export const ProductGridSection = ({ primaryColor, products, renderProductAction
         primaryColor={primaryColor}
         onClose={() => setSelected(null)}
         actions={selected && renderProductActions ? renderProductActions(selected, () => setSelected(null)) : undefined}
+        onAddToCart={onAddToCart}
       />
     </View>
   );
